@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎲 随机数生成器 | Random Number Generator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            padding: 20px;
+        }
+        .container { max-width: 500px; margin: 0 auto; }
+        h1 { text-align: center; color: white; margin-bottom: 20px; font-size: 28px; }
+        
+        .card {
+            background: white;
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+        }
+        
+        .display {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .number-display {
+            font-size: 72px;
+            font-weight: bold;
+            color: #00cec9;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 20px rgba(0, 206, 201, 0.5);
+            min-height: 90px;
+        }
+        
+        .range-label {
+            color: #888;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            flex: 1;
+        }
+        
+        .input-group label {
+            display: block;
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .options {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .option-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .option-row:last-child { margin-bottom: 0; }
+        
+        .option-row label {
+            flex: 1;
+            color: #666;
+            font-size: 15px;
+        }
+        
+        .toggle {
+            width: 50px;
+            height: 26px;
+            background: #ccc;
+            border-radius: 13px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .toggle.active { background: #00cec9; }
+        
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+        }
+        
+        .toggle.active::after { left: 26px; }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #00cec9 0%, #81ecec 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .generate-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(0, 206, 201, 0.4);
+        }
+        
+        .history {
+            margin-top: 20px;
+        }
+        
+        .history-title {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .history-item {
+            padding: 8px 15px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #00cec9;
+        }
+        
+        .dice-animation {
+            font-size: 100px;
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+        
+        .coin-flip {
+            font-size: 80px;
+            transition: transform 0.5s;
+        }
+        
+        .flip-animation {
+            animation: flip 0.5s ease-in-out;
+        }
+        
+        @keyframes flip {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+            100% { transform: rotateY(360deg); }
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #00cec9;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: none;
+            z-index: 1000;
+        }
+        .toast.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 随机数生成器</h1>
+        
+        <div class="card">
+            <div class="display">
+                <div class="number-display" id="numberDisplay">?</div>
+                <div class="range-label" id="rangeLabel">设置范围后点击生成</div>
+            </div>
+            
+            <div class="options">
+                <div class="option-row">
+                    <label>🔢 整数</label>
+                    <div class="toggle active" onclick="setMode('integer')" id="integerToggle"></div>
+                </div>
+                <div class="option-row">
+                    <label>🎯 小数 (0.00-1.00)</label>
+                    <div class="toggle" onclick="setMode('decimal')" id="decimalToggle"></div>
+                </div>
+                <div class="option-row">
+                    <label>🪙 抛硬币</label>
+                    <div class="toggle" onclick="setMode('coin')" id="coinToggle"></div>
+                </div>
+                <div class="option-row">
+                    <label>🎲 掷骰子</label>
+                    <div class="toggle" onclick="setMode('dice')" id="diceToggle"></div>
+                </div>
+            </div>
+            
+            <div id="rangeInputs">
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>最小值</label>
+                        <input type="number" id="minValue" value="1">
+                    </div>
+                    <div class="input-group">
+                        <label>最大值</label>
+                        <input type="number" id="maxValue" value="100">
+                    </div>
+                </div>
+            </div>
+            
+            <button class="generate-btn" onclick="generate()">🎲 生成</button>
+            
+            <div class="history" id="historyArea" style="display: none;">
+                <div class="history-title">📊 历史记录</div>
+                <div class="history-list" id="historyList"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let mode = 'integer';
+        let history = [];
+        
+        function setMode(m) {
+            mode = m;
+            document.querySelectorAll('.toggle').forEach(t => t.classList.remove('active'));
+            document.getElementById(`${m}Toggle`).classList.add('active');
+            
+            const rangeInputs = document.getElementById('rangeInputs');
+            if (m === 'decimal') {
+                rangeInputs.style.display = 'none';
+            } else if (m === 'coin' || m === 'dice') {
+                rangeInputs.style.display = 'none';
+            } else {
+                rangeInputs.style.display = 'block';
+            }
+            
+            document.getElementById('numberDisplay').textContent = '?';
+            document.getElementById('rangeLabel').textContent = getRangeLabel();
+        }
+        
+        function getRangeLabel() {
+            if (mode === 'integer') {
+                const min = document.getElementById('minValue').value;
+                const max = document.getElementById('maxValue').value;
+                return `${min} 到 ${max} 之间的整数`;
+            } else if (mode === 'decimal') {
+                return '0.00 到 1.00 之间的小数';
+            } else if (mode === 'coin') {
+                return '正面或反面';
+            } else if (mode === 'dice') {
+                return '1 到 6 点';
+            }
+        }
+        
+        function generate() {
+            let result;
+            const display = document.getElementById('numberDisplay');
+            
+            if (mode === 'integer') {
+                const min = parseInt(document.getElementById('minValue').value);
+                const max = parseInt(document.getElementById('maxValue').value);
+                result = Math.floor(Math.random() * (max - min + 1)) + min;
+                display.classList.remove('dice-animation', 'flip-animation');
+                display.style.fontSize = '72px';
+                display.textContent = result;
+            } else if (mode === 'decimal') {
+                result = Math.random();
+                display.classList.remove('dice-animation', 'flip-animation');
+                display.style.fontSize = '72px';
+                display.textContent = result.toFixed(4);
+            } else if (mode === 'coin') {
+                result = Math.random() < 0.5 ? '正面' : '反面';
+                display.classList.add('flip-animation');
+                display.style.fontSize = '80px';
+                display.textContent = result === '正面' ? '🪙' : '🪙';
+            } else if (mode === 'dice') {
+                result = Math.floor(Math.random() * 6) + 1;
+                display.classList.add('dice-animation');
+                display.style.fontSize = '100px';
+                const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+                display.textContent = diceFaces[result - 1];
+            }
+            
+            addToHistory(result);
+            document.getElementById('rangeLabel').textContent = getRangeLabel();
+        }
+        
+        function addToHistory(result) {
+            history.unshift(result);
+            if (history.length > 10) history.pop();
+            
+            const historyArea = document.getElementById('historyArea');
+            const historyList = document.getElementById('historyList');
+            
+            historyArea.style.display = 'block';
+            historyList.innerHTML = history.map(h => {
+                if (typeof h === 'string') {
+                    return `<span class="history-item">${h}</span>`;
+                }
+                return `<span class="history-item">${h}</span>`;
+            }).join('');
+        }
+        
+        // Initialize
+        document.getElementById('rangeLabel').textContent = getRangeLabel();
+    </script>
+</body>
+</html>
